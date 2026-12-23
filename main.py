@@ -9,12 +9,28 @@ import os
 import sys
 
 LINE = (
-    "Sorry, I read it with both arms full of groceries, answered out loud "
-    "to my fridge, and only just realised the fridge never passed it on."
+    "Sorry, I read it with both arms full of groceries, replied out loud "
+    "to my fridge, and only just realised the fridge left you on read too."
 )
 
 
+def validate(line: str) -> str:
+    """Guard: exactly one non-empty sentence, reasonable length."""
+    text = " ".join(line.split())
+    if not text:
+        raise ValueError("entry must not be empty")
+    if not text.endswith((".", "!", "?")):
+        raise ValueError("entry must end with sentence punctuation")
+    # Count sentence terminators; allow only the final one.
+    if sum(text.count(mark) for mark in ".!?") != 1:
+        raise ValueError("entry must be exactly one sentence")
+    if len(text) > 280:
+        raise ValueError("entry is too long")
+    return text
+
+
 def main() -> None:
+    line = validate(LINE)
     output_dir = (
         sys.argv[1] if len(sys.argv) > 1 else os.environ.get("OUTPUT_DIR", "/output")
     )
